@@ -1,0 +1,10 @@
+node_modules/
+google_drive/
+assets-source/
+android/local.properties
+android/.gradle/
+android/app/build/
+android/build/
+*.apk
+*.aab
+.DS_Store

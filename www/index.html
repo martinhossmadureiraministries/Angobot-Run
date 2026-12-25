@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#071527" />
+  <meta name="description" content="AngoBot Run — corrida infinita de ação pelo Cuito, Bié. Apanha Kwanzas, entrega encomendas, desvia obstáculos, salta, baixa a cabeça e ataca robôs descontrolados." />
+  <title>AngoBot Run — Entregas no Cuito</title>
+  <link rel="icon" href="assets/entregador.webp" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main id="app">
+    <section id="stageWrap" aria-label="Área do jogo AngoBot Run">
+      <canvas id="game" width="960" height="540" aria-label="Jogo de corrida horizontal do AngoBot"></canvas>
+
+      <!-- HUD -->
+      <div id="hud" class="hidden" aria-live="polite">
+        <div class="hud-left">
+          <div id="hearts" class="hud-chip hearts" title="Vida do AngoBot">♥♥♥</div>
+          <div class="hud-chip"><span class="hud-label">Pontos</span><strong id="scoreHud">0</strong></div>
+          <div class="hud-chip"><span class="hud-label">Distância</span><strong id="distanceHud">0 m</strong></div>
+        </div>
+        <div class="hud-right">
+          <div class="hud-chip coin-chip">Kz <strong id="coinsHud">0</strong></div>
+          <button id="soundBtn" class="icon-btn" type="button" aria-label="Ligar ou desligar o som">🔊</button>
+          <button id="pauseBtn" class="icon-btn" type="button" aria-label="Pausar o jogo">II</button>
+        </div>
+      </div>
+
+      <!-- Controlos tácteis -->
+      <div id="touchControls" class="hidden">
+        <div class="controls-left">
+          <button class="action-btn" id="duckBtn" type="button" aria-label="Baixar ou deslizar">
+            <span class="action-arrow">↓</span><small>Baixar</small>
+          </button>
+          <button class="action-btn attack" id="attackBtn" type="button" aria-label="Atacar">
+            <span class="action-arrow">⚡</span><small>Atacar</small>
+          </button>
+        </div>
+        <div class="controls-right">
+          <button class="action-btn jump" id="jumpBtn" type="button" aria-label="Saltar ou salto duplo">
+            <span class="action-arrow">↑</span><small>Saltar</small>
+          </button>
+        </div>
+      </div>
+      <div id="desktopHint" class="hidden">Espaço / ↑ saltar • ↓ deslizar • X atacar • P pausar</div>
+      <div id="rotateHint">📱 Para melhor experiência, roda o telefone na horizontal</div>
+
+      <!-- MENU PRINCIPAL -->
+      <div id="menuOverlay" class="screen">
+        <div class="panel menu-panel">
+          <div class="menu-copy">
+            <div class="brand-line"><span class="brand-dot"></span> ANGOBOT DIGITAL AO • CUITO, BIÉ</div>
+            <h1>ANGOBOT <span>RUN</span></h1>
+            <p class="tagline"><strong>Entregas no Cuito:</strong> corre, salta, desliza e ataca robôs descontrolados enquanto apanhas Kwanzas e entregas encomendas!</p>
+
+            <div class="stat-row">
+              <div class="stat-card"><span>Carteira</span><strong id="menuCoins">Kz 0</strong></div>
+              <div class="stat-card"><span>Recorde</span><strong id="menuBest">0 m</strong></div>
+              <div class="stat-card"><span>Zona</span><strong id="menuZone">Ruas do Cuito</strong></div>
+            </div>
+
+            <div class="zone-chips" id="zoneChips" aria-label="Selecionar zona"></div>
+
+            <div class="menu-actions">
+              <button id="playBtn" class="primary-btn" type="button">▶ CORRER</button>
+              <button id="shopBtn" class="secondary-btn" type="button">🛒 LOJA &amp; PODERES</button>
+              <button id="howBtn" class="ghost-btn" type="button">? Como jogar</button>
+            </div>
+
+            <div id="howToPlay" class="howto hidden">
+              <div><kbd>Espaço</kbd>/<kbd>↑</kbd>/<kbd>W</kbd> saltar — prime outra vez no ar para <strong>duplo salto</strong></div>
+              <div><kbd>↓</kbd>/<kbd>S</kbd> baixar/deslizar por baixo das placas e drones</div>
+              <div><kbd>X</kbd>/<kbd>J</kbd> atacar com energia do AngoBot</div>
+              <div>No telemóvel usa os botões <strong>Baixar</strong>, <strong>Atacar</strong> e <strong>Saltar</strong>.</div>
+              <div>Apanha moedas <strong>Kz</strong>, células de energia, corações e encomendas. Desbloqueia novas zonas ao bater recordes de distância.</div>
+            </div>
+          </div>
+          <div class="menu-mascot">
+            <img id="menuMascot" src="assets/entregador.webp" alt="Mascote AngoBot a correr com uma encomenda" />
+            <div class="speed-badge">MODO ENTREGA<br /><strong>ALTA VELOCIDADE</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LOJA -->
+      <div id="shopOverlay" class="screen hidden">
+        <div class="panel shop-panel">
+          <div class="panel-head">
+            <div>
+              <div class="eyebrow">LOJA ANGOBOT</div>
+              <h2>Skins, poderes e zonas</h2>
+              <p>Usa os Kwanzas apanhados nas corridas. As compras ficam guardadas neste dispositivo.</p>
+            </div>
+            <div class="shop-head-actions">
+              <div class="wallet">Kz <strong id="shopCoins">0</strong></div>
+              <button id="closeShopBtn" class="icon-btn big" type="button" aria-label="Fechar a loja">×</button>
+            </div>
+          </div>
+
+          <h3 class="section-title">Skins do AngoBot</h3>
+          <div id="skinGrid" class="card-grid"></div>
+
+          <h3 class="section-title">Poderes desbloqueáveis</h3>
+          <p class="section-note">Compra um poder e ativa até <strong>3 de cada vez</strong> para criar a tua combinação.</p>
+          <div id="powerGrid" class="card-grid"></div>
+
+          <h3 class="section-title">Zonas / estágios</h3>
+          <p class="section-note">Bate recordes de distância para desbloquear novas áreas da cidade.</p>
+          <div id="zoneGrid" class="card-grid zones"></div>
+        </div>
+      </div>
+
+      <!-- PAUSA -->
+      <div id="pauseOverlay" class="screen hidden">
+        <div class="panel small-panel">
+          <div class="eyebrow">PAUSADO</div>
+          <h2>Respira, AngoBot…</h2>
+          <p>A entrega pode esperar alguns segundos.</p>
+          <div class="menu-actions column">
+            <button id="resumeBtn" class="primary-btn" type="button">▶ Continuar</button>
+            <button id="pauseShopBtn" class="secondary-btn" type="button">🛒 Loja &amp; poderes</button>
+            <button id="pauseRestartBtn" class="ghost-btn" type="button">↻ Reiniciar corrida</button>
+            <button id="pauseMenuBtn" class="ghost-btn" type="button">⌂ Menu principal</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- FIM DE JOGO -->
+      <div id="gameOverOverlay" class="screen hidden">
+        <div class="panel gameover-panel">
+          <img src="assets/campeao.webp" alt="AngoBot a celebrar com um troféu" />
+          <div>
+            <div class="eyebrow">FIM DA CORRIDA</div>
+            <h2 id="gameOverTitle">Boa corrida!</h2>
+            <p id="gameOverMessage">O AngoBot entregou o que conseguiu. Tenta outra vez!</p>
+            <div id="unlockList" class="unlock-list hidden"></div>
+            <div class="results-grid">
+              <div><span>Distância</span><strong id="resultDistance">0 m</strong></div>
+              <div><span>Pontos</span><strong id="resultScore">0</strong></div>
+              <div><span>Kwanzas</span><strong id="resultCoins">Kz 0</strong></div>
+              <div><span>Encomendas</span><strong id="resultDeliveries">0</strong></div>
+              <div><span>Robôs parados</span><strong id="resultEnemies">0</strong></div>
+              <div><span>Recorde</span><strong id="resultBest">0 m</strong></div>
+            </div>
+            <div class="menu-actions">
+              <button id="retryBtn" class="primary-btn" type="button">↻ CORRER OUTRA VEZ</button>
+              <button id="overShopBtn" class="secondary-btn" type="button">🛒 Loja</button>
+              <button id="overMenuBtn" class="ghost-btn" type="button">⌂ Menu</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="toast" class="hidden" role="status" aria-live="polite"></div>
+    </section>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>

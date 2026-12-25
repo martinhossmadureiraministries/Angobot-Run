@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">AngoBot Run</string>
+    <string name="title_activity_main">AngoBot Run</string>
+    <string name="package_name">ao.angobot.run</string>
+    <string name="custom_url_scheme">ao.angobot.run</string>
+</resources>
