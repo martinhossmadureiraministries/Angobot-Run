@@ -71,6 +71,24 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      - name: Report Gradle errors
+        if: failure()
+        shell: bash
+        run: |
+          set -uo pipefail
+          if [ -f gradle-build.log ]; then
+            {
+              echo '## Gradle build log (cauda)'
+              echo '```text'
+              tail -n 220 gradle-build.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            grep -E 'FAILURE:|What went wrong|Execution failed|Could not|Failed to|error:|AAPT|Android resource linking failed|Caused by:|Compilation failed|java\.lang\.|org\.gradle\.api\.tasks\.TaskExecutionException|> Task :.*FAILED' gradle-build.log | head -n 60 | while IFS= read -r line; do
+              clean_line=$(printf '%s' "$line" | tr '\n\r' ' ' | cut -c1-300)
+              echo "::error title=Gradle build failure::${clean_line}"
+            done || true
+          fi
+
       - name: Upload Gradle diagnostics on failure
         if: failure()
         uses: actions/upload-artifact@v4
