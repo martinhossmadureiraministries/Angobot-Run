@@ -52,7 +52,7 @@ Fluxo automático:
 3. Na execução do Actions, baixa `Angobot-Run-Debug-APK/app-debug.apk`.
 4. Instala o APK no Android e joga.
 
-Para gerar localmente, precisas de JDK 17 e do Android SDK:
+Para gerar localmente, precisas de JDK 21 e do Android SDK:
 
 ```bash
 npm install
